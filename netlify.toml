@@ -1,0 +1,55 @@
+# Netlify configuration for UltraShip TMS Frontend
+
+[build]
+  publish = "frontend"
+
+[[redirects]]
+  from = "/upload"
+  to = "tms.com/upload"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/ask"
+  to = "tms.com/ask"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/extract"
+  to = "tms.com/extract"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/documents"
+  to = "tms.com/documents"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/documents/*"
+  to = "tms.com/documents/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/health"
+  to = "tms.com/health"
+  status = 200
+  force = true
+
+# SPA fallback
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[build.environment]
+  NODE_VERSION = "18"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
