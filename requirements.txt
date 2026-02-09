@@ -1,0 +1,23 @@
+# Ultra Doc-Intelligence System Dependencies
+# Python 3.10+ required
+
+# Document Processing (Windows-compatible)
+pymupdf>=1.24.0
+python-docx>=1.1.0
+
+# Web Framework
+fastapi>=0.115.0
+uvicorn[standard]>=0.34.0
+python-multipart>=0.0.18
+
+# Vector Database
+chromadb>=0.5.0,<0.6.0
+
+# OpenAI/OpenRouter
+openai>=1.50.0
+
+# Environment
+python-dotenv>=1.0.0
+
+# Utilities
+pydantic>=2.9.0

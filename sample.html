@@ -1,0 +1,727 @@
+<html lang="en" vid="0">
+
+<head vid="1">
+    <meta charset="UTF-8" vid="2">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" vid="3">
+    <title vid="4">Logistics RAG AI</title>
+    <style vid="5">
+        :root {
+            --bg-color: #E6E5E1;
+            --surface-black: #141414;
+            --surface-card: #1A1A1A;
+            --surface-hover: #262626;
+            --text-main: #141414;
+            --text-inverse: #FFFFFF;
+            --text-secondary: #888888;
+            --text-tertiary: #B0B0B0;
+
+            --accent-purple: #9D84D6;
+            --accent-purple-dim: #544875;
+            --accent-coral: #F24E4E;
+            --accent-coral-dim: #753838;
+            --accent-grey: #4A4A4A;
+
+            --radius-lg: 28px;
+            --radius-md: 16px;
+            --radius-sm: 8px;
+
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+            --grid-line: rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-family);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+        }
+
+
+        .app-container {
+            width: 100%;
+            max-width: 1600px;
+            height: 100%;
+            display: grid;
+            grid-template-columns: 420px 1fr;
+            gap: 24px;
+            padding: 24px;
+            position: relative;
+        }
+
+
+        h1,
+        h2,
+        h3 {
+            font-weight: 400;
+            letter-spacing: -0.02em;
+        }
+
+        .text-label {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .text-display {
+            font-size: 32px;
+            color: var(--text-main);
+        }
+
+
+        .chat-panel {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            position: relative;
+        }
+
+        .chat-header {
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--grid-line);
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+
+        .chat-header h1 {
+            font-size: 28px;
+        }
+
+        .chat-header span {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            padding-bottom: 100px;
+        }
+
+        .message {
+            max-width: 90%;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .message.ai {
+            align-self: flex-start;
+        }
+
+        .message.user {
+            align-self: flex-end;
+        }
+
+        .message-content {
+            padding: 20px;
+            border-radius: var(--radius-lg);
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .message.ai .message-content {
+            background: transparent;
+            padding-left: 0;
+            color: var(--text-main);
+        }
+
+        .message.user .message-content {
+            background-color: var(--surface-card);
+            color: var(--text-inverse);
+            border-bottom-right-radius: 4px;
+        }
+
+        .rag-source {
+            margin-top: 12px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .source-tag {
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 100px;
+            padding: 6px 12px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .source-tag::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: var(--accent-purple);
+        }
+
+
+        .input-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding-bottom: 0;
+        }
+
+        .input-pill {
+            background-color: var(--surface-black);
+            border-radius: 100px;
+            padding: 8px 8px 8px 24px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+
+        .input-pill:focus-within {
+            transform: translateY(-2px);
+        }
+
+        .input-pill input {
+            background: transparent;
+            border: none;
+            color: var(--text-inverse);
+            font-size: 16px;
+            flex: 1;
+            outline: none;
+            font-family: var(--font-family);
+        }
+
+        .input-pill input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .send-btn {
+            width: 44px;
+            height: 44px;
+            background-color: var(--surface-hover);
+            border-radius: 50%;
+            border: none;
+            color: var(--text-inverse);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .send-btn:hover {
+            background-color: var(--accent-purple);
+        }
+
+
+        .viz-panel {
+            background-color: rgba(255, 255, 255, 0.4);
+            border-radius: 40px;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .viz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .toggle-pill {
+            background: transparent;
+            display: flex;
+            gap: 4px;
+            font-size: 20px;
+            color: var(--text-secondary);
+        }
+
+        .toggle-pill span.active {
+            color: var(--text-main);
+            font-weight: 500;
+        }
+
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .stat-card {
+            background-color: var(--surface-card);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            color: var(--text-inverse);
+            position: relative;
+            overflow: hidden;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .stat-card.light {
+            background: linear-gradient(145deg, #a88fe6 0%, #8f7ad6 100%);
+        }
+
+        .stat-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 300;
+            margin-top: 8px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.7;
+            margin-top: 4px;
+        }
+
+        .tetris-viz {
+            display: flex;
+            gap: 2px;
+            align-items: flex-end;
+            height: 40px;
+            margin-top: auto;
+        }
+
+        .tetris-block {
+            width: 20px;
+            border-radius: 4px;
+        }
+
+        .block-purple {
+            background-color: var(--accent-purple);
+            height: 30px;
+        }
+
+        .block-coral {
+            background-color: var(--accent-coral);
+            height: 20px;
+        }
+
+        .block-grey {
+            background-color: var(--accent-grey);
+            height: 40px;
+            opacity: 0.5;
+        }
+
+
+        .timeline-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .timeline-grid {
+            display: grid;
+            grid-template-columns: 60px repeat(7, 1fr);
+            gap: 12px;
+            border-top: 1px solid var(--grid-line);
+            padding-top: 20px;
+        }
+
+        .day-col {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .day-header {
+            font-size: 16px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .day-header.active {
+            color: var(--text-main);
+            background: var(--surface-black);
+            color: white;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+        }
+
+        .slot {
+            width: 100%;
+            height: 60px;
+            border-radius: 8px;
+            background-color: rgba(0, 0, 0, 0.03);
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        .slot:hover {
+            background-color: rgba(0, 0, 0, 0.06);
+        }
+
+        .slot.filled {
+            background-color: var(--surface-card);
+        }
+
+        .slot.warning {
+            background-color: var(--accent-coral);
+            opacity: 0.9;
+        }
+
+        .slot.pending {
+            background-color: var(--accent-purple);
+            opacity: 0.8;
+        }
+
+        .time-label {
+            font-size: 14px;
+            color: var(--text-tertiary);
+            padding-top: 20px;
+        }
+
+
+        .floating-dock {
+            position: absolute;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--surface-black);
+            padding: 8px;
+            border-radius: 100px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+        }
+
+        .dock-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 48px;
+            padding: 0 24px;
+            border-radius: 100px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .dock-item.active {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+        }
+
+        .dock-item:hover:not(.active) {
+            color: var(--text-inverse);
+        }
+
+        .fab {
+            width: 48px;
+            height: 48px;
+            background-color: #333;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            margin-left: 8px;
+            cursor: pointer;
+        }
+
+        .fab:hover {
+            background-color: #444;
+        }
+
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body vid="6">
+
+    <div class="app-container" vid="7">
+
+
+        <div class="chat-panel" vid="8">
+            <div class="chat-header" vid="9">
+                <h1 vid="10">Logistics AI</h1>
+                <span vid="11">Online • v2.4</span>
+            </div>
+
+            <div class="chat-messages" vid="12">
+                <div class="message ai" vid="13">
+                    <div class="message-content" vid="14">
+                        Good morning. I've detected a potential delay in the Hamburg route due to port congestion. Would
+                        you like to re-route shipment #8842?
+                    </div>
+                </div>
+
+                <div class="message user" vid="15">
+                    <div class="message-content" vid="16">
+                        Show me the current yard capacity and alternate routes for #8842.
+                    </div>
+                </div>
+
+                <div class="message ai" vid="17">
+                    <div class="message-content" vid="18">
+                        Analyzing routes... <br vid="19"><br vid="20">
+                        Currently, Yard B is at 85% capacity. Re-routing through Rotterdam adds 4 hours but avoids the
+                        2-day hold at Hamburg.
+                        <div class="rag-source" vid="21">
+                            <span class="source-tag" vid="22">Live Traffic API</span>
+                            <span class="source-tag" vid="23">Yard MS</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-container" vid="24">
+                <div class="input-pill" vid="25">
+                    <input type="text" placeholder="Ask about shipments, inventory, or routes..." vid="26">
+                    <button class="send-btn" vid="27">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vid="28">
+                            <line x1="22" y1="2" x2="11" y2="13" vid="29"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2" vid="30"></polygon>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="viz-panel" vid="31">
+            <div class="viz-header" vid="32">
+                <div vid="33">
+                    <div class="text-label" vid="34">Yard Overview</div>
+                    <h2 class="text-display" vid="35">June</h2>
+                </div>
+                <div class="toggle-pill" vid="36">
+                    <span class="active" vid="37">W</span> / <span vid="38">M</span>
+                </div>
+            </div>
+
+            <div class="stats-grid" vid="39">
+
+                <div class="stat-card" vid="40">
+                    <div class="stat-card-header" vid="41">
+                        <h3 style="font-size: 20px; font-weight: 400; color: #fff;" vid="42">Inbound<br vid="43">Freight
+                        </h3>
+                        <div class="checkbox" vid="44">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"
+                                vid="45">
+                                <polyline points="20 6 9 17 4 12" vid="46"></polyline>
+                            </svg>
+                        </div>
+                    </div>
+                    <div vid="47">
+                        <div class="stat-label" vid="48">12:00 - 16:00 / Team A</div>
+                        <div class="tetris-viz" vid="49">
+                            <div class="tetris-block block-grey" vid="50"></div>
+                            <div class="tetris-block block-grey" vid="51"></div>
+                            <div class="tetris-block block-purple" vid="52"></div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="stat-card light" vid="53">
+                    <div class="stat-card-header" vid="54">
+                        <h3 style="font-size: 20px; font-weight: 400; color: #fff;" vid="55">Yard<br vid="56">Alerts
+                        </h3>
+                        <div class="checkbox" style="background: rgba(255,255,255,0.3)" vid="57">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"
+                                vid="58">
+                                <polyline points="20 6 9 17 4 12" vid="59"></polyline>
+                            </svg>
+                        </div>
+                    </div>
+                    <div vid="60">
+                        <div class="stat-value" vid="61">3</div>
+                        <div class="stat-label" vid="62">Critical delays</div>
+                    </div>
+                </div>
+
+
+                <div class="stat-card" vid="63">
+                    <div class="stat-card-header" vid="64">
+                        <h3 style="font-size: 20px; font-weight: 400; color: #fff;" vid="65">Route<br vid="66">Opt</h3>
+                        <div class="checkbox" vid="67"></div>
+                    </div>
+                    <div vid="68">
+                        <div class="stat-label" vid="69">Calculated saved time</div>
+                        <div class="tetris-viz" vid="70">
+                            <div class="tetris-block block-coral" vid="71"></div>
+                            <div class="tetris-block block-grey" vid="72"></div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="stat-card"
+                    style="background: rgba(0,0,0,0.03); color: var(--text-main); justify-content: center; align-items: center; border: 1px dashed rgba(0,0,0,0.1); box-shadow: none;"
+                    vid="73">
+                    <div style="opacity: 0.3" vid="74">+ Add Widget</div>
+                </div>
+            </div>
+
+            <div class="timeline-section" vid="75">
+                <div class="text-label" vid="76">Resource Allocation</div>
+
+                <div class="timeline-grid" vid="77">
+
+                    <div class="time-col" vid="78">
+                        <div class="time-label" vid="79">08:00</div>
+                        <div class="time-label" style="margin-top: 40px;" vid="80">12:00</div>
+                        <div class="time-label" style="margin-top: 40px;" vid="81">16:00</div>
+                    </div>
+
+
+                    <div class="day-col" vid="82">
+                        <div class="day-header" vid="83">M</div>
+                        <div class="slot filled" vid="84"></div>
+                        <div class="slot" vid="85"></div>
+                        <div class="slot filled" vid="86"></div>
+                    </div>
+                    <div class="day-col" vid="87">
+                        <div class="day-header active" vid="88">T</div>
+                        <div class="slot warning" vid="89"></div>
+                        <div class="slot filled" style="height: 120px" vid="90"></div>
+                    </div>
+                    <div class="day-col" vid="91">
+                        <div class="day-header" vid="92">W</div>
+                        <div class="slot" vid="93"></div>
+                        <div class="slot pending" vid="94"></div>
+                        <div class="slot" vid="95"></div>
+                    </div>
+                    <div class="day-col" vid="96">
+                        <div class="day-header" vid="97">T</div>
+                        <div class="slot filled" vid="98"></div>
+                        <div class="slot filled" vid="99"></div>
+                        <div class="slot" vid="100"></div>
+                    </div>
+                    <div class="day-col" vid="101">
+                        <div class="day-header" vid="102">F</div>
+                        <div class="slot warning" vid="103"></div>
+                        <div class="slot" vid="104"></div>
+                        <div class="slot filled" vid="105"></div>
+                    </div>
+                    <div class="day-col" vid="106">
+                        <div class="day-header" vid="107">S</div>
+                        <div class="slot" vid="108"></div>
+                        <div class="slot" vid="109"></div>
+                        <div class="slot" vid="110"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="floating-dock" vid="111">
+            <a href="#" class="dock-item active" vid="112">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" style="margin-right:8px" vid="113">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" vid="114"></path>
+                    <polyline points="9 22 9 12 15 12 15 22" vid="115"></polyline>
+                </svg>
+                Home
+            </a>
+            <a href="#" class="dock-item" vid="116">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" vid="117">
+                    <circle cx="12" cy="12" r="10" vid="118"></circle>
+                    <line x1="2" y1="12" x2="22" y2="12" vid="119"></line>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"
+                        vid="120"></path>
+                </svg>
+            </a>
+            <a href="#" class="dock-item" vid="121">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" vid="122">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" vid="123"></path>
+                    <circle cx="12" cy="7" r="4" vid="124"></circle>
+                </svg>
+            </a>
+            <div class="fab" vid="125">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" vid="126">
+                    <line x1="12" y1="5" x2="12" y2="19" vid="127"></line>
+                    <line x1="5" y1="12" x2="19" y2="12" vid="128"></line>
+                </svg>
+            </div>
+        </div>
+
+    </div>
+
+
+</body>
+
+</html>
